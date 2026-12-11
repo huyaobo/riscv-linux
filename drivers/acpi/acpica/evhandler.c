@@ -74,6 +74,19 @@ acpi_status acpi_ev_install_region_handlers(void)
 	 * Similar for AE_SAME_HANDLER.
 	 */
 	for (i = 0; i < ACPI_NUM_DEFAULT_SPACES; i++) {
+#ifndef ACPI_PCI_CONFIGURED
+		/*
+		 * The PCI config space handler is compiled out when CONFIG_PCI is
+		 * disabled, so its default handler cannot be installed. Skip it
+		 * instead of falling into the default case and failing the whole
+		 * table load with AE_BAD_PARAMETER (e.g. RISC-V platforms that use
+		 * MMIO transports only).
+		 */
+		if (acpi_gbl_default_address_spaces[i] ==
+		    ACPI_ADR_SPACE_PCI_CONFIG) {
+			continue;
+		}
+#endif
 		status = acpi_ev_install_space_handler(acpi_gbl_root_node,
 						       acpi_gbl_default_address_spaces
 						       [i],
